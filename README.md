@@ -1,2 +1,1 @@
-# BarPas
-BarPas main vode.
+# BarPas-app
