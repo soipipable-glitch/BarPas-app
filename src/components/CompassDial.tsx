@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { Animated, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, G, Line, Path, Polygon, Text as SvgText } from 'react-native-svg';
 import {
   bearingToCardinalDa,
@@ -43,26 +43,14 @@ export function CompassDial({
     const delta = shortestAngleDelta(dialRotationRef.current, targetDialAngle);
     const next = dialRotationRef.current + delta;
     dialRotationRef.current = next;
-
-    Animated.timing(dialAnim, {
-      toValue: next,
-      duration: 180,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    }).start();
+    dialAnim.setValue(next);
   }, [targetDialAngle, dialAnim]);
 
   useEffect(() => {
     const delta = shortestAngleDelta(needleRotationRef.current, targetNeedleAngle);
     const next = needleRotationRef.current + delta;
     needleRotationRef.current = next;
-
-    Animated.timing(needleAnim, {
-      toValue: next,
-      duration: 180,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    }).start();
+    needleAnim.setValue(next);
   }, [targetNeedleAngle, needleAnim]);
 
   const dialRotateStyle = {

@@ -7,6 +7,7 @@ import {
   formatDistance,
   normalizeAngle,
   shortestAngleDelta,
+  smoothAngle,
 } from './geo.ts';
 
 test('normalizeAngle wraps angles into [0, 360)', () => {
@@ -48,4 +49,10 @@ test('bearingToCardinalDa returns Danish cardinal abbreviations', () => {
   assert.equal(bearingToCardinalDa(45), 'NØ');
   assert.equal(bearingToCardinalDa(90), 'Ø');
   assert.equal(bearingToCardinalDa(225), 'SV');
+});
+
+test('smoothAngle wraps cleanly across 359/0 degrees', () => {
+  assert.equal(smoothAngle(null, 355, 0.25), 355);
+  const smoothed = smoothAngle(355, 5, 0.5);
+  assert.equal(smoothed, 0);
 });

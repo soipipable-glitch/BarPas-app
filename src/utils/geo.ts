@@ -27,6 +27,26 @@ export function shortestAngleDelta(fromDeg: number, toDeg: number): number {
 }
 
 /**
+ * Smooths an angle toward `targetDeg` using shortest-path exponential smoothing.
+ * `factor` in (0, 1]: smaller = smoother/more damped, larger = faster response.
+ */
+export function smoothAngle(
+  previousDeg: number | null,
+  targetDeg: number,
+  factor = 0.25
+): number {
+  const normalizedTarget = normalizeAngle(targetDeg);
+  if (previousDeg === null) {
+    return normalizedTarget;
+  }
+  const delta = shortestAngleDelta(previousDeg, normalizedTarget);
+  if (Math.abs(delta) < 0.2) {
+    return previousDeg;
+  }
+  return normalizeAngle(previousDeg + delta * factor);
+}
+
+/**
  * Calculates great-circle distance in meters between two coordinates using the Haversine formula.
  */
 export function calculateDistanceMeters(from: Coordinates, to: Coordinates): number {

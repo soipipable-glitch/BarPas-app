@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Platform } from 'react-native';
 import * as Location from 'expo-location';
 import * as Haptics from 'expo-haptics';
+import { DeviceMotion } from 'expo-sensors';
 import type { Bar, BarWithDistance, Coordinates } from '../types/bar';
 import { fetchNearbyBars } from '../services/overpass';
 import {
   calculateBearingDegrees,
   calculateDistanceMeters,
   normalizeAngle,
+  shortestAngleDelta,
+  smoothAngle,
 } from '../utils/geo';
 
 export type PermissionStatus = 'checking' | 'granted' | 'denied';
@@ -110,6 +114,21 @@ export function useBarCompass(): BarCompassState {
     let isMounted = true;
     let positionSub: Location.LocationSubscription | null = null;
     let headingSub: Location.LocationSubscription | null = null;
+    let motionSub: ReturnType<typeof DeviceMotion.addListener> | null = null;
+
+    let smoothedHeading: number | null = null;
+    let declinationDeg = 0;
+    let usingDeviceMotion = false;
+
+    const pushHeading = (rawDegrees: number, smoothingFactor: number) => {
+      if (!isMounted || Number.isNaN(rawDegrees)) return;
+      const next = smoothAngle(smoothedHeading, rawDegrees, smoothingFactor);
+      if (smoothedHeading !== null && Math.abs(shortestAngleDelta(smoothedHeading, next)) < 0.25) {
+        return;
+      }
+      smoothedHeading = next;
+      setHeadingDegrees(next);
+    };
 
     const startTracking = async () => {
       try {
@@ -140,12 +159,33 @@ export function useBarCompass(): BarCompassState {
           }
         );
 
+        // On Android, DeviceMotion uses TYPE_ROTATION_VECTOR (gyro + accel + mag fusion),
+        // which is dramatically smoother and more stable than raw watchHeadingAsync.
+        if (Platform.OS === 'android') {
+          const motionAvailable = await DeviceMotion.isAvailableAsync();
+          if (isMounted && motionAvailable) {
+            usingDeviceMotion = true;
+            DeviceMotion.setUpdateInterval(33);
+            motionSub = DeviceMotion.addListener((event) => {
+              const alpha = event.rotation?.alpha;
+              if (typeof alpha !== 'number' || Number.isNaN(alpha)) return;
+              const magHeadingDeg = normalizeAngle((-alpha * 180) / Math.PI);
+              pushHeading(magHeadingDeg + declinationDeg, 0.25);
+            });
+          }
+        }
+
         headingSub = await Location.watchHeadingAsync((heading) => {
           if (!isMounted) return;
-          const rawHeading =
-            heading.trueHeading >= 0 ? heading.trueHeading : heading.magHeading;
-          if (typeof rawHeading === 'number' && !Number.isNaN(rawHeading)) {
-            setHeadingDegrees(normalizeAngle(rawHeading));
+          if (heading.trueHeading >= 0 && heading.magHeading >= 0) {
+            declinationDeg = shortestAngleDelta(heading.magHeading, heading.trueHeading);
+          }
+          if (!usingDeviceMotion) {
+            const rawHeading =
+              heading.trueHeading >= 0 ? heading.trueHeading : heading.magHeading;
+            if (typeof rawHeading === 'number') {
+              pushHeading(rawHeading, 0.22);
+            }
           }
         });
       } catch {
@@ -161,6 +201,7 @@ export function useBarCompass(): BarCompassState {
       isMounted = false;
       positionSub?.remove();
       headingSub?.remove();
+      motionSub?.remove();
       abortControllerRef.current?.abort();
     };
   }, [permissionStatus, loadBars]);
