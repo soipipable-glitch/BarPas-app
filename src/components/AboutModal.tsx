@@ -20,7 +20,7 @@ export function AboutModal({ visible, onClose }: AboutModalProps) {
       <View style={styles.backdrop}>
         <View style={styles.dialog}>
           <View style={styles.header}>
-            <Text style={styles.title}>Om BarPas</Text>
+            <Text style={styles.title}>Om Bar Kompasset</Text>
             <Pressable
               onPress={onClose}
               style={({ pressed }) => [styles.closeButton, pressed && styles.pressed]}
@@ -34,14 +34,14 @@ export function AboutModal({ visible, onClose }: AboutModalProps) {
           <ScrollView contentContainerStyle={styles.content}>
             <Text style={styles.sectionTitle}>Sådan virker kompasset</Text>
             <Text style={styles.body}>
-              BarPas bruger din telefons GPS og kompassensor til at finde barer, pubs,
+              Bar Kompasset bruger din telefons GPS og kompassensor til at finde barer, pubs,
               biergartens og natklubber i nærheden og pege direkte mod den valgte bar.
             </Text>
 
             <Text style={styles.sectionTitle}>Privatliv & Placering</Text>
             <Text style={styles.body}>
               Din placering bruges kun, mens appen er åben, til at beregne afstand og retning
-              lokalt på din enhed samt til at hente barer i dit område. BarPas gemmer ingen
+              lokalt på din enhed samt til at hente barer i dit område. Bar Kompasset gemmer ingen
               placeringshistorik, bruger ingen sporing og sælger ingen data.
             </Text>
 

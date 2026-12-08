@@ -40,7 +40,7 @@ export default function App() {
         {/* Header */}
         <View style={styles.header}>
           <View>
-            <Text style={styles.title}>BarPas</Text>
+            <Text style={styles.title}>Bar Kompasset</Text>
             <Text style={styles.subtitle}>Kompas til nærmeste bar</Text>
           </View>
 
@@ -49,7 +49,7 @@ export default function App() {
               onPress={() => setAboutVisible(true)}
               style={({ pressed }) => [styles.infoButton, pressed && styles.refreshButtonPressed]}
               accessibilityRole="button"
-              accessibilityLabel="Om BarPas og privatliv"
+              accessibilityLabel="Om Bar Kompasset og privatliv"
             >
               <Text style={styles.infoButtonText}>i</Text>
             </Pressable>
@@ -79,7 +79,7 @@ export default function App() {
           <View style={styles.centerState}>
             <Text style={styles.stateTitle}>Placeringstilladelse mangler</Text>
             <Text style={styles.stateBody}>
-              BarPas har brug for adgang til din placering for at finde barer i nærheden og
+              Bar Kompasset har brug for adgang til din placering for at finde barer i nærheden og
               pege kompasset i den rigtige retning.
             </Text>
             <Pressable

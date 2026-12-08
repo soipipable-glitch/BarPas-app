@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "BarPas",
+    "name": "Bar Kompasset",
     "slug": "BarPas",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -39,7 +39,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "BarPas bruger din placering til at finde den nærmeste bar og vise retningen."
+          "locationWhenInUsePermission": "Bar Kompasset bruger din placering til at finde den nærmeste bar og vise retningen."
         }
       ],
       "expo-splash-screen"
