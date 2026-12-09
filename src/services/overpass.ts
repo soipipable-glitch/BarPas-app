@@ -41,6 +41,9 @@ interface NominatimItem {
     town?: string;
     village?: string;
   };
+  extratags?: {
+    opening_hours?: string;
+  };
 }
 
 interface PhotonResponse {
@@ -200,7 +203,7 @@ async function fetchFromNominatim(
       const url =
         `https://nominatim.openstreetmap.org/search` +
         `?q=${encodeURIComponent(q)}` +
-        `&format=jsonv2&addressdetails=1` +
+        `&format=jsonv2&addressdetails=1&extratags=1` +
         `&viewbox=${west},${north},${east},${south}&bounded=1&limit=25`;
       return fetchJsonWithTimeout<NominatimItem[]>(
         url,
@@ -258,6 +261,7 @@ async function fetchFromNominatim(
         latitude: lat,
         longitude: lon,
         address,
+        openingHours: item.extratags?.opening_hours,
       });
     }
   }

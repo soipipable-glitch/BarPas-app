@@ -2,6 +2,7 @@ import React from 'react';
 import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { BarWithDistance } from '../types/bar';
 import { bearingToCardinalDa, formatDistance } from '../utils/geo';
+import { getOpenStatus, getOpenStatusEmoji } from '../utils/openingHours';
 
 interface BarInfoCardProps {
   bar: BarWithDistance;
@@ -11,6 +12,8 @@ interface BarInfoCardProps {
 export function BarInfoCard({ bar, isNearest }: BarInfoCardProps) {
   const distance = formatDistance(bar.distanceMeters);
   const cardinal = bearingToCardinalDa(bar.bearingDegrees);
+  const openStatus = getOpenStatus(bar.openingHours);
+  const openEmoji = getOpenStatusEmoji(openStatus);
 
   const handleOpenMaps = async () => {
     const label = encodeURIComponent(bar.name);
@@ -39,6 +42,23 @@ export function BarInfoCard({ bar, isNearest }: BarInfoCardProps) {
           <View style={styles.categoryBadge}>
             <Text style={styles.categoryText}>{bar.category}</Text>
           </View>
+          {openEmoji ? (
+            <View
+              style={[
+                styles.statusBadge,
+                openStatus === 'open' ? styles.statusOpenBadge : styles.statusClosedBadge,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.statusText,
+                  openStatus === 'open' ? styles.statusOpenText : styles.statusClosedText,
+                ]}
+              >
+                {openEmoji} {openStatus === 'open' ? 'Åben' : 'Lukket'}
+              </Text>
+            </View>
+          ) : null}
         </View>
 
         <Pressable
@@ -125,6 +145,27 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '600',
     color: '#A89F96',
+  },
+  statusBadge: {
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  statusOpenBadge: {
+    backgroundColor: 'rgba(34, 197, 94, 0.16)',
+  },
+  statusClosedBadge: {
+    backgroundColor: 'rgba(239, 68, 68, 0.14)',
+  },
+  statusText: {
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  statusOpenText: {
+    color: '#4ADE80',
+  },
+  statusClosedText: {
+    color: '#FCA5A5',
   },
   mapsButton: {
     paddingHorizontal: 12,

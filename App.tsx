@@ -14,6 +14,7 @@ import { BarInfoCard } from './src/components/BarInfoCard';
 import { CompassDial } from './src/components/CompassDial';
 import { useBarCompass } from './src/hooks/useBarCompass';
 import { formatDistance } from './src/utils/geo';
+import { getOpenStatus, getOpenStatusEmoji } from './src/utils/openingHours';
 
 export default function App() {
   const [aboutVisible, setAboutVisible] = useState(false);
@@ -148,6 +149,7 @@ export default function App() {
                     {bars.slice(0, 10).map((bar, index) => {
                       const isSelected = bar.id === selectedBar?.id;
                       const dist = formatDistance(bar.distanceMeters).full;
+                      const openEmoji = getOpenStatusEmoji(getOpenStatus(bar.openingHours));
                       return (
                         <Pressable
                           key={bar.id}
@@ -168,7 +170,10 @@ export default function App() {
                             {index === 0 ? '★ ' : ''}
                             {bar.name}
                           </Text>
-                          <Text style={styles.nearbyChipDist}>{dist}</Text>
+                          <Text style={styles.nearbyChipDist}>
+                            {openEmoji ? `${openEmoji} ` : ''}
+                            {dist}
+                          </Text>
                         </Pressable>
                       );
                     })}
